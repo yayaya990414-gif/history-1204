@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<!-- saved from url=(0081)http://127.0.0.1:8765/%E6%9D%B1%E4%BA%9E%E7%A7%BB%E6%B0%91%E6%AF%94%E4%BE%8B.html -->
+<html lang="zh-Hant"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1820–2022 年東亞各國移民美國人數比例（堆疊長條圖）</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 48px;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+      position: relative;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background 0.15s, opacity 0.15s;
+      user-select: none;
+    }
+    .legend-item:hover {
+      background: #f1f5f9;
+    }
+    .legend-item.dimmed {
+      opacity: 0.38;
+    }
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .chart-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      min-width: 980px;
+      height: auto;
+    }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      min-width: 265px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .tooltip-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin: 4px 0;
+    }
+    .tooltip-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tooltip-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .tooltip-divider {
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      margin: 7px 0;
+    }
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+    .table-card h2 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    th, td {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      text-align: right;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      text-align: center;
+    }
+    td:first-child, th:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: #ffffff;
+      z-index: 2;
+      font-weight: 600;
+    }
+    th:first-child {
+      background: #f8fafc;
+      z-index: 3;
+    }
+    tr.summary-ea td {
+      background: #eff6ff;
+      font-weight: 700;
+    }
+    tr.summary-ea td:first-child {
+      background: #eff6ff;
+    }
+    tr.summary-all td {
+      background: #f8fafc;
+      font-weight: 700;
+    }
+    tr.summary-all td:first-child {
+      background: #f8fafc;
+    }
+    .footer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .footer strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>1820–2022 年東亞各國移民至美國之比例變化（100% 堆疊長條圖）</h1>
+      <p class="subtitle">
+        依「最後居住國（1906 年以前為原籍國）」統計各時間區段內，中國、香港、日本、韓國（含南北韓）與台灣佔東亞移民總人數的百分比組成。
+      </p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">東亞五國/地區累計移民總數 (1820–2022)</div>
+        <div class="kpi-value">5,341,415 人</div>
+        <div class="kpi-sub">佔同期全體美國移民 6.04%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">東亞移民人數最高區段</div>
+        <div class="kpi-value">2010 to 2019</div>
+        <div class="kpi-sub">該期間東亞共 1,048,719 人</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">2022 財政年度東亞移民總數</div>
+        <div class="kpi-value">88,447 人</div>
+        <div class="kpi-sub">佔 2022 年全體美國移民 (1,018,349 人) 之 8.69%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">資料涵蓋期間</div>
+        <div class="kpi-value">23 個時間段</div>
+        <div class="kpi-sub">1820–2019（每十年）及 2020、2021、2022 年</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="toolbar">
+        <div class="legend" id="legend"><div class="legend-item" title="點擊可聚焦或取消聚焦此國家"><span class="legend-swatch" style="background:#D94E41"></span><span>中國 (China)</span></div><div class="legend-item" title="點擊可聚焦或取消聚焦此國家"><span class="legend-swatch" style="background:#F2A93B"></span><span>香港 (Hong Kong)</span></div><div class="legend-item" title="點擊可聚焦或取消聚焦此國家"><span class="legend-swatch" style="background:#2E86AB"></span><span>日本 (Japan)</span></div><div class="legend-item" title="點擊可聚焦或取消聚焦此國家"><span class="legend-swatch" style="background:#2A9D8F"></span><span>韓國 (Korea，含南北韓)</span></div><div class="legend-item" title="點擊可聚焦或取消聚焦此國家"><span class="legend-swatch" style="background:#6C5CE7"></span><span>台灣 (Taiwan)</span></div></div>
+        <div class="controls">
+          <span>顯示模式：</span>
+          <button class="btn active" id="btnPct" type="button">各國佔比 (%)</button>
+          <button class="btn" id="btnCount" type="button">實際人數 (人)</button>
+        </div>
+      </div>
+      <div class="chart-scroll">
+        <svg id="chart" viewBox="0 0 1160 520" xmlns="http://www.w3.org/2000/svg"><line x1="74" x2="1136" y1="428" y2="428" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray=""></line><text x="64" y="432" text-anchor="end" font-size="11.5" fill="#64748b">0%</text><line x1="74" x2="1136" y1="346.4" y2="346.4" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"></line><text x="64" y="350.4" text-anchor="end" font-size="11.5" fill="#64748b">20%</text><line x1="74" x2="1136" y1="264.79999999999995" y2="264.79999999999995" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"></line><text x="64" y="268.79999999999995" text-anchor="end" font-size="11.5" fill="#64748b">40%</text><line x1="74" x2="1136" y1="183.20000000000002" y2="183.20000000000002" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"></line><text x="64" y="187.20000000000002" text-anchor="end" font-size="11.5" fill="#64748b">60%</text><line x1="74" x2="1136" y1="101.59999999999997" y2="101.59999999999997" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"></line><text x="64" y="105.59999999999997" text-anchor="end" font-size="11.5" fill="#64748b">80%</text><line x1="74" x2="1136" y1="20" y2="20" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"></line><text x="64" y="24" text-anchor="end" font-size="11.5" fill="#64748b">100%</text><text x="18" y="224" transform="rotate(-90, 18, 224)" text-anchor="middle" font-size="12.5" font-weight="600" fill="#475569">佔東亞移民總和比例 (%)</text><rect x="74" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="81.38782608695652" y="20" width="31.398260869565217" height="408" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="97.08695652173913" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">100%</text><text x="97.08695652173913" y="442" transform="rotate(-40, 97.08695652173913, 442)" text-anchor="end" font-size="11" fill="#334155">1820 to 1829</text><rect x="120.17391304347825" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="127.56173913043477" y="20" width="31.398260869565217" height="408" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="143.26086956521738" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">100%</text><text x="143.26086956521738" y="442" transform="rotate(-40, 143.26086956521738, 442)" text-anchor="end" font-size="11" fill="#334155">1830 to 1839</text><rect x="166.3478260869565" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="173.73565217391302" y="20" width="31.398260869565217" height="408" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="189.43478260869563" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">100%</text><text x="189.43478260869563" y="442" transform="rotate(-40, 189.43478260869563, 442)" text-anchor="end" font-size="11" fill="#334155">1840 to 1849</text><rect x="212.52173913043478" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="219.9095652173913" y="20" width="31.398260869565217" height="408" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="235.6086956521739" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">100%</text><text x="235.6086956521739" y="442" transform="rotate(-40, 235.6086956521739, 442)" text-anchor="end" font-size="11" fill="#334155">1850 to 1859</text><rect x="258.695652173913" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="266.0834782608695" y="21.019999999999982" width="31.398260869565217" height="406.98" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="281.78260869565213" y="228.51" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">100%</text><rect x="266.0834782608695" y="19.999999999999982" width="31.398260869565217" height="1.02" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="281.78260869565213" y="442" transform="rotate(-40, 281.78260869565213, 442)" text-anchor="end" font-size="11" fill="#334155">1860 to 1869</text><rect x="304.86956521739125" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="312.2573913043478" y="20.571199999999976" width="31.398260869565217" height="407.4288" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="327.9565217391304" y="228.2856" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">100%</text><rect x="312.2573913043478" y="19.999999999999975" width="31.398260869565217" height="0.5712" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="327.9565217391304" y="442" transform="rotate(-40, 327.9565217391304, 442)" text-anchor="end" font-size="11" fill="#334155">1870 to 1879</text><rect x="351.04347826086956" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="358.4313043478261" y="29.587999999999965" width="31.398260869565217" height="398.41200000000003" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="374.1304347826087" y="232.79399999999998" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">98%</text><rect x="358.4313043478261" y="19.999999999999964" width="31.398260869565217" height="9.588" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="374.1304347826087" y="442" transform="rotate(-40, 374.1304347826087, 442)" text-anchor="end" font-size="11" fill="#334155">1880 to 1889</text><rect x="397.2173913043478" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="404.60521739130434" y="215.14639999999997" width="31.398260869565217" height="212.85360000000003" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="420.30434782608694" y="325.5732" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">52%</text><rect x="404.60521739130434" y="19.99999999999997" width="31.398260869565217" height="195.1464" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="420.30434782608694" y="121.57319999999997" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">48%</text><text x="420.30434782608694" y="442" transform="rotate(-40, 420.30434782608694, 442)" text-anchor="end" font-size="11" fill="#334155">1890 to 1899</text><rect x="443.39130434782606" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="450.7791304347826" y="377.1632" width="31.398260869565217" height="50.836800000000004" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="466.4782608695652" y="406.58160000000004" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">12%</text><rect x="450.7791304347826" y="20" width="31.398260869565217" height="357.1632" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="466.4782608695652" y="202.5816" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">88%</text><text x="466.4782608695652" y="442" transform="rotate(-40, 466.4782608695652, 442)" text-anchor="end" font-size="11" fill="#334155">1900 to 1909</text><rect x="489.5652173913043" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="496.9530434782609" y="340.97360000000003" width="31.398260869565217" height="87.0264" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="512.6521739130435" y="388.4868" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">21%</text><rect x="496.9530434782609" y="20" width="31.398260869565217" height="320.97360000000003" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="512.6521739130435" y="184.48680000000002" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">79%</text><text x="512.6521739130435" y="442" transform="rotate(-40, 512.6521739130435, 442)" text-anchor="end" font-size="11" fill="#334155">1910 to 1919</text><rect x="535.7391304347825" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="543.1269565217391" y="256.028" width="31.398260869565217" height="171.97199999999998" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="558.8260869565217" y="346.014" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">42%</text><rect x="543.1269565217391" y="20" width="31.398260869565217" height="236.02800000000002" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="558.8260869565217" y="142.014" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">58%</text><text x="558.8260869565217" y="442" transform="rotate(-40, 558.8260869565217, 442)" text-anchor="end" font-size="11" fill="#334155">1920 to 1929</text><rect x="581.9130434782608" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="589.3008695652173" y="147.90799999999996" width="31.398260869565217" height="280.09200000000004" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="605" y="291.95399999999995" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">69%</text><rect x="589.3008695652173" y="19.999999999999957" width="31.398260869565217" height="127.908" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="605" y="87.95399999999995" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">31%</text><text x="605" y="442" transform="rotate(-40, 605, 442)" text-anchor="end" font-size="11" fill="#334155">1930 to 1939</text><rect x="628.0869565217391" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="635.4747826086956" y="57.7808" width="31.398260869565217" height="370.2192" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="651.1739130434783" y="246.8904" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">91%</text><rect x="635.4747826086956" y="21.9176" width="31.398260869565217" height="35.8632" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="651.1739130434783" y="43.849199999999996" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">9%</text><rect x="635.4747826086956" y="19.999999999999993" width="31.398260869565217" height="1.9175999999999997" fill="#2A9D8F" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="651.1739130434783" y="442" transform="rotate(-40, 651.1739130434783, 442)" text-anchor="end" font-size="11" fill="#334155">1940 to 1949</text><rect x="674.2608695652174" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="681.6486956521738" y="376.592" width="31.398260869565217" height="51.408" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="697.3478260869565" y="406.296" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">13%</text><rect x="681.6486956521738" y="296.46079999999995" width="31.398260869565217" height="80.1312" fill="#F2A93B" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="697.3478260869565" y="340.52639999999997" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">20%</text><rect x="681.6486956521738" y="52.35440000000003" width="31.398260869565217" height="244.10639999999998" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="697.3478260869565" y="178.4076" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">60%</text><rect x="681.6486956521738" y="24.1616" width="31.398260869565217" height="28.1928" fill="#2A9D8F" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="697.3478260869565" y="42.257999999999996" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">7%</text><rect x="681.6486956521738" y="19.95920000000002" width="31.398260869565217" height="4.2024" fill="#6C5CE7" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="697.3478260869565" y="442" transform="rotate(-40, 697.3478260869565, 442)" text-anchor="end" font-size="11" fill="#334155">1950 to 1959</text><rect x="720.4347826086956" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="727.8226086956521" y="393.1976" width="31.398260869565217" height="34.80239999999999" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="743.5217391304348" y="414.59880000000004" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">9%</text><rect x="727.8226086956521" y="227.18240000000003" width="31.398260869565217" height="166.0152" fill="#F2A93B" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="743.5217391304348" y="314.19000000000005" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">41%</text><rect x="727.8226086956521" y="125.7536" width="31.398260869565217" height="101.4288" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="743.5217391304348" y="180.46800000000002" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">25%</text><rect x="727.8226086956521" y="58.760000000000005" width="31.398260869565217" height="66.9936" fill="#2A9D8F" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="743.5217391304348" y="96.2568" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">16%</text><rect x="727.8226086956521" y="19.999999999999993" width="31.398260869565217" height="38.76" fill="#6C5CE7" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="743.5217391304348" y="43.379999999999995" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">10%</text><text x="743.5217391304348" y="442" transform="rotate(-40, 743.5217391304348, 442)" text-anchor="end" font-size="11" fill="#334155">1960 to 1969</text><rect x="766.6086956521739" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="773.9965217391303" y="413.9648" width="31.398260869565217" height="14.0352" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><rect x="773.9965217391303" y="320.492" width="31.398260869565217" height="93.47279999999999" fill="#F2A93B" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="789.695652173913" y="371.2284" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">23%</text><rect x="773.9965217391303" y="278.42719999999997" width="31.398260869565217" height="42.064800000000005" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="789.695652173913" y="303.45959999999997" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">10%</text><rect x="773.9965217391303" y="86.25919999999996" width="31.398260869565217" height="192.168" fill="#2A9D8F" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="789.695652173913" y="186.34319999999997" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">47%</text><rect x="773.9965217391303" y="20.00000000000003" width="31.398260869565217" height="66.25919999999999" fill="#6C5CE7" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="789.695652173913" y="57.129600000000025" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">16%</text><text x="789.695652173913" y="442" transform="rotate(-40, 789.695652173913, 442)" text-anchor="end" font-size="11" fill="#334155">1970 to 1979</text><rect x="812.7826086956521" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="820.1704347826086" y="337.3016" width="31.398260869565217" height="90.69839999999999" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="835.8695652173913" y="386.6508" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">22%</text><rect x="820.1704347826086" y="277.8152" width="31.398260869565217" height="59.4864" fill="#F2A93B" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="835.8695652173913" y="311.5584" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">15%</text><rect x="820.1704347826086" y="254.39600000000002" width="31.398260869565217" height="23.4192" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="835.8695652173913" y="270.10560000000004" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">6%</text><rect x="820.1704347826086" y="83.1584" width="31.398260869565217" height="171.2376" fill="#2A9D8F" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="835.8695652173913" y="172.7772" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">42%</text><rect x="820.1704347826086" y="19.99999999999997" width="31.398260869565217" height="63.1584" fill="#6C5CE7" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="835.8695652173913" y="55.57919999999997" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">15%</text><text x="835.8695652173913" y="442" transform="rotate(-40, 835.8695652173913, 442)" text-anchor="end" font-size="11" fill="#334155">1980 to 1989</text><rect x="858.9565217391304" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="866.3443478260868" y="261.45439999999996" width="31.398260869565217" height="166.5456" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="882.0434782608695" y="348.7272" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">41%</text><rect x="866.3443478260868" y="204.53839999999997" width="31.398260869565217" height="56.916" fill="#F2A93B" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="882.0434782608695" y="236.99639999999997" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">14%</text><rect x="866.3443478260868" y="172.10240000000002" width="31.398260869565217" height="32.436" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="882.0434782608695" y="192.3204" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">8%</text><rect x="866.3443478260868" y="84.58640000000001" width="31.398260869565217" height="87.516" fill="#2A9D8F" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="882.0434782608695" y="132.3444" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">21%</text><rect x="866.3443478260868" y="20.00000000000003" width="31.398260869565217" height="64.5864" fill="#6C5CE7" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="882.0434782608695" y="56.29320000000003" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">16%</text><text x="882.0434782608695" y="442" transform="rotate(-40, 882.0434782608695, 442)" text-anchor="end" font-size="11" fill="#334155">1990 to 1999</text><rect x="905.1304347826086" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="912.5182608695651" y="195.03199999999998" width="31.398260869565217" height="232.96800000000002" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="928.2173913043478" y="315.51599999999996" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">57%</text><rect x="912.5182608695651" y="172.3472" width="31.398260869565217" height="22.6848" fill="#F2A93B" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="928.2173913043478" y="187.68959999999998" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">6%</text><rect x="912.5182608695651" y="139.0544" width="31.398260869565217" height="33.2928" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="928.2173913043478" y="159.7008" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">8%</text><rect x="912.5182608695651" y="56.47519999999999" width="31.398260869565217" height="82.5792" fill="#2A9D8F" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="928.2173913043478" y="101.76479999999998" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">20%</text><rect x="912.5182608695651" y="19.99999999999998" width="31.398260869565217" height="36.475199999999994" fill="#6C5CE7" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="928.2173913043478" y="42.23759999999997" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">9%</text><text x="928.2173913043478" y="442" transform="rotate(-40, 928.2173913043478, 442)" text-anchor="end" font-size="11" fill="#334155">2000 to 2009</text><rect x="951.3043478260869" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="958.6921739130433" y="152.80400000000003" width="31.398260869565217" height="275.19599999999997" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="974.391304347826" y="294.40200000000004" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">67%</text><rect x="958.6921739130433" y="142.15520000000004" width="31.398260869565217" height="10.6488" fill="#F2A93B" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><rect x="958.6921739130433" y="119.14399999999998" width="31.398260869565217" height="23.0112" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="974.391304347826" y="134.64959999999996" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">6%</text><rect x="958.6921739130433" y="40.930400000000006" width="31.398260869565217" height="78.2136" fill="#2A9D8F" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="974.391304347826" y="84.03720000000001" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">19%</text><rect x="958.6921739130433" y="19.959199999999967" width="31.398260869565217" height="20.971199999999996" fill="#6C5CE7" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="974.391304347826" y="34.444799999999965" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">5%</text><text x="974.391304347826" y="442" transform="rotate(-40, 974.391304347826, 442)" text-anchor="end" font-size="11" fill="#334155">2010 to 2019</text><rect x="997.4782608695651" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="1004.8660869565216" y="185.5664" width="31.398260869565217" height="242.4336" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="1020.5652173913043" y="310.78319999999997" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">59%</text><rect x="1004.8660869565216" y="172.46959999999999" width="31.398260869565217" height="13.096799999999998" fill="#F2A93B" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><rect x="1004.8660869565216" y="147.09199999999996" width="31.398260869565217" height="25.3776" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="1020.5652173913043" y="163.78079999999994" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">6%</text><rect x="1004.8660869565216" y="49.13119999999992" width="31.398260869565217" height="97.9608" fill="#2A9D8F" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="1020.5652173913043" y="102.11159999999992" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">24%</text><rect x="1004.8660869565216" y="20.040799999999976" width="31.398260869565217" height="29.090400000000002" fill="#6C5CE7" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="1020.5652173913043" y="38.58599999999998" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">7%</text><text x="1020.5652173913043" y="442" transform="rotate(-40, 1020.5652173913043, 442)" text-anchor="end" font-size="11" fill="#334155">2020</text><rect x="1043.6521739130435" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="1051.04" y="150.15200000000004" width="31.398260869565217" height="277.84799999999996" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="1066.7391304347825" y="293.076" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">68%</text><rect x="1051.04" y="140.89040000000006" width="31.398260869565217" height="9.261600000000001" fill="#F2A93B" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><rect x="1051.04" y="115.83920000000006" width="31.398260869565217" height="25.051199999999998" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="1066.7391304347825" y="132.36480000000006" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">6%</text><rect x="1051.04" y="44.43920000000007" width="31.398260869565217" height="71.39999999999999" fill="#2A9D8F" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="1066.7391304347825" y="84.13920000000007" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">18%</text><rect x="1051.04" y="19.959200000000028" width="31.398260869565217" height="24.48" fill="#6C5CE7" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="1066.7391304347825" y="36.199200000000026" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">6%</text><text x="1066.7391304347825" y="442" transform="rotate(-40, 1066.7391304347825, 442)" text-anchor="end" font-size="11" fill="#334155">2021</text><rect x="1089.8260869565215" y="20" width="46.17391304347826" height="408" fill="transparent" cursor="pointer"></rect><rect x="1097.2139130434782" y="141.91039999999998" width="31.398260869565217" height="286.0896" fill="#D94E41" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="1112.9130434782608" y="288.9552" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">70%</text><rect x="1097.2139130434782" y="130.0784" width="31.398260869565217" height="11.831999999999999" fill="#F2A93B" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><rect x="1097.2139130434782" y="110.49439999999998" width="31.398260869565217" height="19.584" fill="#2E86AB" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><rect x="1097.2139130434782" y="41.74639999999992" width="31.398260869565217" height="68.748" fill="#2A9D8F" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="1112.9130434782608" y="80.12039999999993" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">17%</text><rect x="1097.2139130434782" y="19.999999999999936" width="31.398260869565217" height="21.7464" fill="#6C5CE7" opacity="0.95" stroke="#ffffff" stroke-width="0.7" cursor="pointer"></rect><text x="1112.9130434782608" y="34.87319999999994" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" pointer-events="none">5%</text><text x="1112.9130434782608" y="442" transform="rotate(-40, 1112.9130434782608, 442)" text-anchor="end" font-size="11" fill="#334155">2022</text></svg>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h2>各時間段東亞各國移民佔比與總數明細</h2>
+      <div class="table-wrap">
+        <table id="dataTable"><thead><tr><th>國家 / 項目</th><th>1820 to 1829</th><th>1830 to 1839</th><th>1840 to 1849</th><th>1850 to 1859</th><th>1860 to 1869</th><th>1870 to 1879</th><th>1880 to 1889</th><th>1890 to 1899</th><th>1900 to 1909</th><th>1910 to 1919</th><th>1920 to 1929</th><th>1930 to 1939</th><th>1940 to 1949</th><th>1950 to 1959</th><th>1960 to 1969</th><th>1970 to 1979</th><th>1980 to 1989</th><th>1990 to 1999</th><th>2000 to 2009</th><th>2010 to 2019</th><th>2020</th><th>2021</th><th>2022</th></tr></thead><tbody><tr><td><span class="tooltip-dot" style="background:#D94E41;margin-right:6px;"></span>中國 (China)</td><td>100.0%<br><span style="color:#64748b;font-size:0.75rem;">3</span></td><td>100.0%<br><span style="color:#64748b;font-size:0.75rem;">8</span></td><td>100.0%<br><span style="color:#64748b;font-size:0.75rem;">32</span></td><td>100.0%<br><span style="color:#64748b;font-size:0.75rem;">35,933</span></td><td>99.8%<br><span style="color:#64748b;font-size:0.75rem;">54,028</span></td><td>99.9%<br><span style="color:#64748b;font-size:0.75rem;">133,139</span></td><td>97.7%<br><span style="color:#64748b;font-size:0.75rem;">65,797</span></td><td>52.2%<br><span style="color:#64748b;font-size:0.75rem;">15,268</span></td><td>12.5%<br><span style="color:#64748b;font-size:0.75rem;">19,884</span></td><td>21.3%<br><span style="color:#64748b;font-size:0.75rem;">20,916</span></td><td>42.1%<br><span style="color:#64748b;font-size:0.75rem;">30,648</span></td><td>68.7%<br><span style="color:#64748b;font-size:0.75rem;">5,874</span></td><td>90.7%<br><span style="color:#64748b;font-size:0.75rem;">16,072</span></td><td>12.6%<br><span style="color:#64748b;font-size:0.75rem;">8,836</span></td><td>8.5%<br><span style="color:#64748b;font-size:0.75rem;">14,060</span></td><td>3.4%<br><span style="color:#64748b;font-size:0.75rem;">17,627</span></td><td>22.2%<br><span style="color:#64748b;font-size:0.75rem;">170,897</span></td><td>40.8%<br><span style="color:#64748b;font-size:0.75rem;">342,058</span></td><td>57.1%<br><span style="color:#64748b;font-size:0.75rem;">591,711</span></td><td>67.5%<br><span style="color:#64748b;font-size:0.75rem;">707,314</span></td><td>59.4%<br><span style="color:#64748b;font-size:0.75rem;">39,642</span></td><td>68.1%<br><span style="color:#64748b;font-size:0.75rem;">48,072</span></td><td>70.1%<br><span style="color:#64748b;font-size:0.75rem;">62,022</span></td></tr><tr><td><span class="tooltip-dot" style="background:#F2A93B;margin-right:6px;"></span>香港 (Hong Kong)</td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>19.6%<br><span style="color:#64748b;font-size:0.75rem;">13,781</span></td><td>40.7%<br><span style="color:#64748b;font-size:0.75rem;">67,047</span></td><td>22.9%<br><span style="color:#64748b;font-size:0.75rem;">117,350</span></td><td>14.6%<br><span style="color:#64748b;font-size:0.75rem;">112,132</span></td><td>13.9%<br><span style="color:#64748b;font-size:0.75rem;">116,894</span></td><td>5.6%<br><span style="color:#64748b;font-size:0.75rem;">57,583</span></td><td>2.6%<br><span style="color:#64748b;font-size:0.75rem;">27,341</span></td><td>3.2%<br><span style="color:#64748b;font-size:0.75rem;">2,143</span></td><td>2.3%<br><span style="color:#64748b;font-size:0.75rem;">1,602</span></td><td>2.9%<br><span style="color:#64748b;font-size:0.75rem;">2,564</span></td></tr><tr><td><span class="tooltip-dot" style="background:#2E86AB;margin-right:6px;"></span>日本 (Japan)</td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.3%<br><span style="color:#64748b;font-size:0.75rem;">138</span></td><td>0.1%<br><span style="color:#64748b;font-size:0.75rem;">193</span></td><td>2.4%<br><span style="color:#64748b;font-size:0.75rem;">1,583</span></td><td>47.8%<br><span style="color:#64748b;font-size:0.75rem;">13,998</span></td><td>87.5%<br><span style="color:#64748b;font-size:0.75rem;">139,712</span></td><td>78.7%<br><span style="color:#64748b;font-size:0.75rem;">77,125</span></td><td>57.9%<br><span style="color:#64748b;font-size:0.75rem;">42,057</span></td><td>31.4%<br><span style="color:#64748b;font-size:0.75rem;">2,683</span></td><td>8.8%<br><span style="color:#64748b;font-size:0.75rem;">1,557</span></td><td>59.8%<br><span style="color:#64748b;font-size:0.75rem;">41,968</span></td><td>24.9%<br><span style="color:#64748b;font-size:0.75rem;">40,956</span></td><td>10.3%<br><span style="color:#64748b;font-size:0.75rem;">52,812</span></td><td>5.7%<br><span style="color:#64748b;font-size:0.75rem;">44,150</span></td><td>8.0%<br><span style="color:#64748b;font-size:0.75rem;">66,582</span></td><td>8.2%<br><span style="color:#64748b;font-size:0.75rem;">84,552</span></td><td>5.6%<br><span style="color:#64748b;font-size:0.75rem;">59,145</span></td><td>6.2%<br><span style="color:#64748b;font-size:0.75rem;">4,153</span></td><td>6.1%<br><span style="color:#64748b;font-size:0.75rem;">4,336</span></td><td>4.8%<br><span style="color:#64748b;font-size:0.75rem;">4,248</span></td></tr><tr><td><span class="tooltip-dot" style="background:#2A9D8F;margin-right:6px;"></span>韓國 (Korea，含南北韓)</td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.5%<br><span style="color:#64748b;font-size:0.75rem;">83</span></td><td>6.9%<br><span style="color:#64748b;font-size:0.75rem;">4,845</span></td><td>16.4%<br><span style="color:#64748b;font-size:0.75rem;">27,048</span></td><td>47.1%<br><span style="color:#64748b;font-size:0.75rem;">241,192</span></td><td>42.0%<br><span style="color:#64748b;font-size:0.75rem;">322,708</span></td><td>21.4%<br><span style="color:#64748b;font-size:0.75rem;">179,770</span></td><td>20.2%<br><span style="color:#64748b;font-size:0.75rem;">209,758</span></td><td>19.2%<br><span style="color:#64748b;font-size:0.75rem;">201,059</span></td><td>24.0%<br><span style="color:#64748b;font-size:0.75rem;">16,021</span></td><td>17.5%<br><span style="color:#64748b;font-size:0.75rem;">12,352</span></td><td>16.9%<br><span style="color:#64748b;font-size:0.75rem;">14,899</span></td></tr><tr><td><span class="tooltip-dot" style="background:#6C5CE7;margin-right:6px;"></span>台灣 (Taiwan)</td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>0.0%<br><span style="color:#64748b;font-size:0.75rem;">0</span></td><td>1.0%<br><span style="color:#64748b;font-size:0.75rem;">721</span></td><td>9.5%<br><span style="color:#64748b;font-size:0.75rem;">15,657</span></td><td>16.2%<br><span style="color:#64748b;font-size:0.75rem;">83,155</span></td><td>15.5%<br><span style="color:#64748b;font-size:0.75rem;">119,051</span></td><td>15.8%<br><span style="color:#64748b;font-size:0.75rem;">132,647</span></td><td>8.9%<br><span style="color:#64748b;font-size:0.75rem;">92,657</span></td><td>5.1%<br><span style="color:#64748b;font-size:0.75rem;">53,860</span></td><td>7.1%<br><span style="color:#64748b;font-size:0.75rem;">4,759</span></td><td>6.0%<br><span style="color:#64748b;font-size:0.75rem;">4,233</span></td><td>5.3%<br><span style="color:#64748b;font-size:0.75rem;">4,714</span></td></tr><tr class="summary-ea"><td>東亞移民總和 (100%)</td><td>3</td><td>8</td><td>32</td><td>35,933</td><td>54,166</td><td>133,332</td><td>67,380</td><td>29,266</td><td>159,596</td><td>98,041</td><td>72,705</td><td>8,557</td><td>17,712</td><td>70,151</td><td>164,768</td><td>512,136</td><td>768,938</td><td>837,951</td><td>1,036,261</td><td>1,048,719</td><td>66,718</td><td>70,595</td><td>88,447</td></tr><tr class="summary-all"><td>全體移民總和</td><td>128,502<br><span style="color:#475569;font-size:0.75rem;">東亞佔 0.00%</span></td><td>538,381<br><span style="color:#475569;font-size:0.75rem;">東亞佔 0.00%</span></td><td>1,427,337<br><span style="color:#475569;font-size:0.75rem;">東亞佔 0.00%</span></td><td>2,814,554<br><span style="color:#475569;font-size:0.75rem;">東亞佔 1.28%</span></td><td>2,081,261<br><span style="color:#475569;font-size:0.75rem;">東亞佔 2.60%</span></td><td>2,742,137<br><span style="color:#475569;font-size:0.75rem;">東亞佔 4.86%</span></td><td>5,248,568<br><span style="color:#475569;font-size:0.75rem;">東亞佔 1.28%</span></td><td>3,694,294<br><span style="color:#475569;font-size:0.75rem;">東亞佔 0.79%</span></td><td>8,202,388<br><span style="color:#475569;font-size:0.75rem;">東亞佔 1.95%</span></td><td>6,347,380<br><span style="color:#475569;font-size:0.75rem;">東亞佔 1.54%</span></td><td>4,295,510<br><span style="color:#475569;font-size:0.75rem;">東亞佔 1.69%</span></td><td>699,375<br><span style="color:#475569;font-size:0.75rem;">東亞佔 1.22%</span></td><td>856,608<br><span style="color:#475569;font-size:0.75rem;">東亞佔 2.07%</span></td><td>2,499,268<br><span style="color:#475569;font-size:0.75rem;">東亞佔 2.81%</span></td><td>3,213,749<br><span style="color:#475569;font-size:0.75rem;">東亞佔 5.13%</span></td><td>4,248,203<br><span style="color:#475569;font-size:0.75rem;">東亞佔 12.06%</span></td><td>6,244,379<br><span style="color:#475569;font-size:0.75rem;">東亞佔 12.31%</span></td><td>9,775,398<br><span style="color:#475569;font-size:0.75rem;">東亞佔 8.57%</span></td><td>10,299,430<br><span style="color:#475569;font-size:0.75rem;">東亞佔 10.06%</span></td><td>10,633,446<br><span style="color:#475569;font-size:0.75rem;">東亞佔 9.86%</span></td><td>707,362<br><span style="color:#475569;font-size:0.75rem;">東亞佔 9.43%</span></td><td>740,002<br><span style="color:#475569;font-size:0.75rem;">東亞佔 9.54%</span></td><td>1,018,349<br><span style="color:#475569;font-size:0.75rem;">東亞佔 8.69%</span></td></tr></tbody></table>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div><strong>資料來源：美國國土安全部移民統計年鑑 2022</strong>（U.S. Department of Homeland Security, Yearbook of Immigration Statistics 2022 - Table 2）</div>
+      <div>註：韓國 (Korea) 包含北韓與南韓；本頁百分比以各時間段「東亞五國/地區合計」為 100% 計算。</div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip" style="opacity: 0; left: 1054px; top: 335.2px;">
+        <div class="tooltip-title">時間段：2022</div>
+        
+          <div class="tooltip-row">
+            <span class="tooltip-left">
+              <span class="tooltip-dot" style="background:#D94E41"></span>
+              <span>China</span>
+            </span>
+            <span><strong>70.12%</strong> (62,022 人)</span>
+          </div>
+        
+          <div class="tooltip-row">
+            <span class="tooltip-left">
+              <span class="tooltip-dot" style="background:#F2A93B"></span>
+              <span>Hong Kong</span>
+            </span>
+            <span><strong>2.90%</strong> (2,564 人)</span>
+          </div>
+        
+          <div class="tooltip-row">
+            <span class="tooltip-left">
+              <span class="tooltip-dot" style="background:#2E86AB"></span>
+              <span>Japan</span>
+            </span>
+            <span><strong>4.80%</strong> (4,248 人)</span>
+          </div>
+        
+          <div class="tooltip-row">
+            <span class="tooltip-left">
+              <span class="tooltip-dot" style="background:#2A9D8F"></span>
+              <span>Korea</span>
+            </span>
+            <span><strong>16.85%</strong> (14,899 人)</span>
+          </div>
+        
+          <div class="tooltip-row">
+            <span class="tooltip-left">
+              <span class="tooltip-dot" style="background:#6C5CE7"></span>
+              <span>Taiwan</span>
+            </span>
+            <span><strong>5.33%</strong> (4,714 人)</span>
+          </div>
+        
+        <div class="tooltip-divider"></div>
+        <div class="tooltip-row">
+          <span>東亞移民總和</span>
+          <span><strong>88,447 人</strong></span>
+        </div>
+        <div class="tooltip-row">
+          <span>全體移民總和</span>
+          <span><strong>1,018,349 人</strong></span>
+        </div>
+        <div class="tooltip-row">
+          <span>東亞佔全體移民比例</span>
+          <span><strong>8.69%</strong></span>
+        </div>
+      </div>
+
+  <script>
+    const DATA = {"periods": ["1820 to 1829", "1830 to 1839", "1840 to 1849", "1850 to 1859", "1860 to 1869", "1870 to 1879", "1880 to 1889", "1890 to 1899", "1900 to 1909", "1910 to 1919", "1920 to 1929", "1930 to 1939", "1940 to 1949", "1950 to 1959", "1960 to 1969", "1970 to 1979", "1980 to 1989", "1990 to 1999", "2000 to 2009", "2010 to 2019", "2020", "2021", "2022"], "series": [{"key": "China", "label": "中國 (China)", "color": "#D94E41", "counts": [3, 8, 32, 35933, 54028, 133139, 65797, 15268, 19884, 20916, 30648, 5874, 16072, 8836, 14060, 17627, 170897, 342058, 591711, 707314, 39642, 48072, 62022], "pcts": [100.0, 100.0, 100.0, 100.0, 99.75, 99.86, 97.65, 52.17, 12.46, 21.33, 42.15, 68.65, 90.74, 12.6, 8.53, 3.44, 22.23, 40.82, 57.1, 67.45, 59.42, 68.1, 70.12]}, {"key": "Hong Kong", "label": "香港 (Hong Kong)", "color": "#F2A93B", "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13781, 67047, 117350, 112132, 116894, 57583, 27341, 2143, 1602, 2564], "pcts": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 19.64, 40.69, 22.91, 14.58, 13.95, 5.56, 2.61, 3.21, 2.27, 2.9]}, {"key": "Japan", "label": "日本 (Japan)", "color": "#2E86AB", "counts": [0, 0, 0, 0, 138, 193, 1583, 13998, 139712, 77125, 42057, 2683, 1557, 41968, 40956, 52812, 44150, 66582, 84552, 59145, 4153, 4336, 4248], "pcts": [0.0, 0.0, 0.0, 0.0, 0.25, 0.14, 2.35, 47.83, 87.54, 78.67, 57.85, 31.35, 8.79, 59.83, 24.86, 10.31, 5.74, 7.95, 8.16, 5.64, 6.22, 6.14, 4.8]}, {"key": "Korea", "label": "韓國 (Korea，含南北韓)", "color": "#2A9D8F", "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 4845, 27048, 241192, 322708, 179770, 209758, 201059, 16021, 12352, 14899], "pcts": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.47, 6.91, 16.42, 47.1, 41.97, 21.45, 20.24, 19.17, 24.01, 17.5, 16.85]}, {"key": "Taiwan", "label": "台灣 (Taiwan)", "color": "#6C5CE7", "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 721, 15657, 83155, 119051, 132647, 92657, 53860, 4759, 4233, 4714], "pcts": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.03, 9.5, 16.24, 15.48, 15.83, 8.94, 5.14, 7.13, 6.0, 5.33]}], "ea_totals": [3, 8, 32, 35933, 54166, 133332, 67380, 29266, 159596, 98041, 72705, 8557, 17712, 70151, 164768, 512136, 768938, 837951, 1036261, 1048719, 66718, 70595, 88447], "all_totals": [128502, 538381, 1427337, 2814554, 2081261, 2742137, 5248568, 3694294, 8202388, 6347380, 4295510, 699375, 856608, 2499268, 3213749, 4248203, 6244379, 9775398, 10299430, 10633446, 707362, 740002, 1018349]};
+
+    let mode = "pct"; // "pct" or "count"
+    let focusedKey = null;
+
+    const svg = document.getElementById("chart");
+    const legendEl = document.getElementById("legend");
+    const tooltipEl = document.getElementById("tooltip");
+    const btnPct = document.getElementById("btnPct");
+    const btnCount = document.getElementById("btnCount");
+
+    function formatNumber(n) {
+      return n.toLocaleString("en-US");
+    }
+
+    function renderLegend() {
+      legendEl.innerHTML = "";
+      DATA.series.forEach(s => {
+        const item = document.createElement("div");
+        item.className = "legend-item" + (focusedKey && focusedKey !== s.key ? " dimmed" : "");
+        item.innerHTML = `<span class="legend-swatch" style="background:${s.color}"></span><span>${s.label}</span>`;
+        item.title = "點擊可聚焦或取消聚焦此國家";
+        item.addEventListener("click", () => {
+          focusedKey = (focusedKey === s.key) ? null : s.key;
+          renderLegend();
+          renderChart();
+        });
+        legendEl.appendChild(item);
+      });
+    }
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
+    function showTooltip(evt, periodIdx) {
+      const period = DATA.periods[periodIdx];
+      const eaTotal = DATA.ea_totals[periodIdx];
+      const allTotal = DATA.all_totals[periodIdx];
+      const eaOfAll = allTotal > 0 ? ((eaTotal / allTotal) * 100).toFixed(2) : "0.00";
+
+      let rowsHtml = DATA.series.map(s => {
+        const cnt = s.counts[periodIdx];
+        const pct = s.pcts[periodIdx].toFixed(2);
+        return `
+          <div class="tooltip-row">
+            <span class="tooltip-left">
+              <span class="tooltip-dot" style="background:${s.color}"></span>
+              <span>${s.key}</span>
+            </span>
+            <span><strong>${pct}%</strong> (${formatNumber(cnt)} 人)</span>
+          </div>
+        `;
+      }).join("");
+
+      tooltipEl.innerHTML = `
+        <div class="tooltip-title">時間段：${period}</div>
+        ${rowsHtml}
+        <div class="tooltip-divider"></div>
+        <div class="tooltip-row">
+          <span>東亞移民總和</span>
+          <span><strong>${formatNumber(eaTotal)} 人</strong></span>
+        </div>
+        <div class="tooltip-row">
+          <span>全體移民總和</span>
+          <span><strong>${formatNumber(allTotal)} 人</strong></span>
+        </div>
+        <div class="tooltip-row">
+          <span>東亞佔全體移民比例</span>
+          <span><strong>${eaOfAll}%</strong></span>
+        </div>
+      `;
+
+      tooltipEl.style.opacity = "1";
+      moveTooltip(evt);
+    }
+
+    function moveTooltip(evt) {
+      const pad = 16;
+      const rect = tooltipEl.getBoundingClientRect();
+      let left = evt.clientX + pad;
+      let top = evt.clientY - rect.height / 2;
+      if (left + rect.width > window.innerWidth - 10) {
+        left = evt.clientX - rect.width - pad;
+      }
+      if (top < 10) top = 10;
+      if (top + rect.height > window.innerHeight - 10) {
+        top = window.innerHeight - rect.height - 10;
+      }
+      tooltipEl.style.left = left + "px";
+      tooltipEl.style.top = top + "px";
+    }
+
+    function hideTooltip() {
+      tooltipEl.style.opacity = "0";
+    }
+
+    function renderChart() {
+      svg.innerHTML = "";
+      const W = 1160;
+      const H = 520;
+      const margin = { top: 20, right: 24, bottom: 92, left: 74 };
+      const plotW = W - margin.left - margin.right;
+      const plotH = H - margin.top - margin.bottom;
+
+      const n = DATA.periods.length;
+      const step = plotW / n;
+      const barW = Math.min(34, step * 0.68);
+
+      const maxVal = mode === "pct"
+        ? 100
+        : Math.ceil(Math.max(...DATA.ea_totals) / 100000) * 100000;
+
+      // Grid lines & Y-axis labels
+      const ticks = mode === "pct" ? [0, 20, 40, 60, 80, 100] : [0, 200000, 400000, 600000, 800000, 1000000, 1100000];
+      ticks.forEach(t => {
+        if (t > maxVal) return;
+        const y = margin.top + plotH - (t / maxVal) * plotH;
+        svg.appendChild(createSvgEl("line", {
+          x1: margin.left,
+          x2: margin.left + plotW,
+          y1: y,
+          y2: y,
+          stroke: t === 0 ? "#94a3b8" : "#e2e8f0",
+          "stroke-width": t === 0 ? 1.5 : 1,
+          "stroke-dasharray": t === 0 ? "" : "3,3"
+        }));
+
+        const labelText = mode === "pct" ? `${t}%` : formatNumber(t);
+        const txt = createSvgEl("text", {
+          x: margin.left - 10,
+          y: y + 4,
+          "text-anchor": "end",
+          "font-size": "11.5",
+          fill: "#64748b"
+        });
+        txt.textContent = labelText;
+        svg.appendChild(txt);
+      });
+
+      // Y-axis title
+      const yTitle = createSvgEl("text", {
+        x: 18,
+        y: margin.top + plotH / 2,
+        transform: `rotate(-90, 18, ${margin.top + plotH / 2})`,
+        "text-anchor": "middle",
+        "font-size": "12.5",
+        "font-weight": "600",
+        fill: "#475569"
+      });
+      yTitle.textContent = mode === "pct" ? "佔東亞移民總和比例 (%)" : "東亞移民人數 (人)";
+      svg.appendChild(yTitle);
+
+      // Bars for each period
+      DATA.periods.forEach((period, i) => {
+        const xCenter = margin.left + step * (i + 0.5);
+        const xBar = xCenter - barW / 2;
+        let cumVal = 0;
+
+        // Invisible full-height hover column for smooth tooltip
+        const hoverBg = createSvgEl("rect", {
+          x: margin.left + step * i,
+          y: margin.top,
+          width: step,
+          height: plotH,
+          fill: "transparent",
+          cursor: "pointer"
+        });
+        hoverBg.addEventListener("mouseenter", e => showTooltip(e, i));
+        hoverBg.addEventListener("mousemove", moveTooltip);
+        hoverBg.addEventListener("mouseleave", hideTooltip);
+        svg.appendChild(hoverBg);
+
+        DATA.series.forEach(s => {
+          const val = mode === "pct" ? s.pcts[i] : s.counts[i];
+          if (val <= 0) return;
+
+          const yBottom = margin.top + plotH - (cumVal / maxVal) * plotH;
+          const segH = (val / maxVal) * plotH;
+          const yTop = yBottom - segH;
+          cumVal += val;
+
+          const opacity = focusedKey && focusedKey !== s.key ? 0.22 : 0.95;
+
+          const rect = createSvgEl("rect", {
+            x: xBar,
+            y: yTop,
+            width: barW,
+            height: Math.max(segH, 0.5),
+            fill: s.color,
+            opacity: opacity,
+            stroke: "#ffffff",
+            "stroke-width": 0.7,
+            cursor: "pointer"
+          });
+          rect.addEventListener("mouseenter", e => showTooltip(e, i));
+          rect.addEventListener("mousemove", moveTooltip);
+          rect.addEventListener("mouseleave", hideTooltip);
+          svg.appendChild(rect);
+
+          // Show percentage label inside segment if tall enough
+          if (mode === "pct" && segH >= 20 && (!focusedKey || focusedKey === s.key)) {
+            const lbl = createSvgEl("text", {
+              x: xCenter,
+              y: yTop + segH / 2 + 4,
+              "text-anchor": "middle",
+              "font-size": "10",
+              "font-weight": "700",
+              fill: "#ffffff",
+              "pointer-events": "none"
+            });
+            lbl.textContent = `${Math.round(s.pcts[i])}%`;
+            svg.appendChild(lbl);
+          }
+        });
+
+        // X-axis label
+        const xLbl = createSvgEl("text", {
+          x: xCenter,
+          y: margin.top + plotH + 14,
+          transform: `rotate(-40, ${xCenter}, ${margin.top + plotH + 14})`,
+          "text-anchor": "end",
+          "font-size": "11",
+          fill: "#334155"
+        });
+        xLbl.textContent = period;
+        svg.appendChild(xLbl);
+      });
+    }
+
+    function renderTable() {
+      const table = document.getElementById("dataTable");
+      let thead = `<thead><tr><th>國家 / 項目</th>${DATA.periods.map(p => `<th>${p}</th>`).join("")}</tr></thead>`;
+      let bodyRows = DATA.series.map(s => {
+        const cells = DATA.periods.map((_, i) => `<td>${s.pcts[i].toFixed(1)}%<br><span style="color:#64748b;font-size:0.75rem;">${formatNumber(s.counts[i])}</span></td>`).join("");
+        return `<tr><td><span class="tooltip-dot" style="background:${s.color};margin-right:6px;"></span>${s.label}</td>${cells}</tr>`;
+      }).join("");
+
+      const eaRow = `<tr class="summary-ea"><td>東亞移民總和 (100%)</td>${DATA.ea_totals.map(v => `<td>${formatNumber(v)}</td>`).join("")}</tr>`;
+      const allRow = `<tr class="summary-all"><td>全體移民總和</td>${DATA.all_totals.map((v, i) => `<td>${formatNumber(v)}<br><span style="color:#475569;font-size:0.75rem;">東亞佔 ${(DATA.ea_totals[i]/v*100).toFixed(2)}%</span></td>`).join("")}</tr>`;
+
+      table.innerHTML = thead + "<tbody>" + bodyRows + eaRow + allRow + "</tbody>";
+    }
+
+    btnPct.addEventListener("click", () => {
+      mode = "pct";
+      btnPct.classList.add("active");
+      btnCount.classList.remove("active");
+      renderChart();
+    });
+
+    btnCount.addEventListener("click", () => {
+      mode = "count";
+      btnCount.classList.add("active");
+      btnPct.classList.remove("active");
+      renderChart();
+    });
+
+    renderLegend();
+    renderChart();
+    renderTable();
+  </script>
+
+
+</body></html>
